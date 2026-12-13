@@ -1,0 +1,281 @@
+// Ember Banner — Game configuration, classes, terrain, rosters, and deterministic PRNG
+
+export const GRID_COLS = 12;
+export const GRID_ROWS = 10;
+
+export const GAME_TITLE = 'Ember Banner';
+export const GAME_OBJECTIVE = 'Rout the Ashen Host — defeat the Ash Warlord';
+
+export const TEAMS = {
+  PLAYER: 'player',
+  ENEMY: 'enemy',
+};
+
+export const PALETTE = {
+  playerPrimary: '#1f8a8a',
+  playerLight: '#49b8b4',
+  playerDark: '#125054',
+  playerAccent: '#e6b84c',
+  enemyPrimary: '#b83737',
+  enemyLight: '#df5c52',
+  enemyDark: '#3f2c2f',
+  enemyAccent: '#e3883b',
+  bossGold: '#f2a93b',
+  parchment: '#f3ead6',
+  ink: '#2a211b',
+};
+
+// Mulberry32 deterministic seeded PRNG
+export function createRng(seed = 42) {
+  let state = (seed >>> 0) || 1;
+  return {
+    next() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    },
+    int(min, max) {
+      return min + Math.floor(this.next() * (max - min + 1));
+    },
+    chance(percent) {
+      return this.next() * 100 < percent;
+    },
+    getState() {
+      return state;
+    },
+  };
+}
+
+export const TERRAIN = {
+  plains: {
+    id: 'plains',
+    name: 'Plains',
+    moveCost: 1,
+    def: 0,
+    evade: 0,
+    passable: true,
+    healTurn: 0,
+    rangedBonusAtk: 0,
+    rangedBonusRange: 0,
+    desc: 'Open meadowland. Standard movement and no cover.',
+    color: '#88a85e',
+    accent: '#77974f',
+  },
+  forest: {
+    id: 'forest',
+    name: 'Forest',
+    moveCost: 2,
+    def: 2,
+    evade: 15,
+    passable: true,
+    healTurn: 0,
+    rangedBonusAtk: 0,
+    rangedBonusRange: 0,
+    desc: 'Dense timber grants +2 DEF and +15% Evade. Costs 2 Move.',
+    color: '#4c7545',
+    accent: '#355732',
+  },
+  hill: {
+    id: 'hill',
+    name: 'Hill',
+    moveCost: 2,
+    def: 1,
+    evade: 5,
+    passable: true,
+    healTurn: 0,
+    rangedBonusAtk: 2,
+    rangedBonusRange: 1,
+    desc: 'High ground: +1 DEF, +5% Evade. Archers gain +2 ATK & +1 Range. Costs 2 Move.',
+    color: '#b19b66',
+    accent: '#8f7a49',
+  },
+  fort: {
+    id: 'fort',
+    name: 'Stone Fort',
+    moveCost: 1,
+    def: 3,
+    evade: 10,
+    passable: true,
+    healTurn: 5,
+    rangedBonusAtk: 0,
+    rangedBonusRange: 0,
+    desc: 'Fortified keep: +3 DEF, +10% Evade, heals occupant +5 HP on activation.',
+    color: '#8f8779',
+    accent: '#635c51',
+  },
+  river: {
+    id: 'river',
+    name: 'River',
+    moveCost: 99,
+    def: 0,
+    evade: 0,
+    passable: false,
+    healTurn: 0,
+    rangedBonusAtk: 0,
+    rangedBonusRange: 0,
+    desc: 'Deep rushing water. Impassable on foot; ranged attacks can cross.',
+    color: '#3c7da6',
+    accent: '#599dc2',
+  },
+  bridge: {
+    id: 'bridge',
+    name: 'Stone Bridge',
+    moveCost: 1,
+    def: 0,
+    evade: 0,
+    passable: true,
+    healTurn: 0,
+    rangedBonusAtk: 0,
+    rangedBonusRange: 0,
+    desc: 'The lone river crossing. No cover, critical chokepoint.',
+    color: '#a9977b',
+    accent: '#7c6d56',
+  },
+};
+
+export const CLASSES = {
+  knight: {
+    id: 'knight',
+    name: 'Knight',
+    maxHp: 34,
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    atk: 11,
+    def: 5,
+    spd: 4,
+    baseHit: 92,
+    magic: false,
+    healPower: 0,
+    shieldWall: 2,
+    chargeBonus: 0,
+    hillBonus: false,
+    splashRatio: 0,
+    abilityName: 'Shield Wall',
+    abilityDesc: 'Adjacent allies take -2 damage from all attacks.',
+  },
+  lancer: {
+    id: 'lancer',
+    name: 'Lancer',
+    maxHp: 26,
+    move: 5,
+    minRange: 1,
+    maxRange: 1,
+    atk: 10,
+    def: 3,
+    spd: 8,
+    baseHit: 90,
+    magic: false,
+    healPower: 0,
+    shieldWall: 0,
+    chargeBonus: 4,
+    chargeMinDist: 3,
+    hillBonus: false,
+    splashRatio: 0,
+    abilityName: 'Cavalry Charge',
+    abilityDesc: '+4 damage if moved 3 or more tiles before attacking.',
+  },
+  archer: {
+    id: 'archer',
+    name: 'Archer',
+    maxHp: 22,
+    move: 4,
+    minRange: 2,
+    maxRange: 3,
+    atk: 10,
+    def: 2,
+    spd: 7,
+    baseHit: 92,
+    magic: false,
+    healPower: 0,
+    shieldWall: 0,
+    chargeBonus: 0,
+    hillBonus: true,
+    splashRatio: 0,
+    abilityName: 'High Ground',
+    abilityDesc: 'Range 2–3 (no adjacent). Gains +2 ATK and +1 max range on Hills.',
+  },
+  pyromancer: {
+    id: 'pyromancer',
+    name: 'Pyromancer',
+    maxHp: 19,
+    move: 3,
+    minRange: 1,
+    maxRange: 2,
+    atk: 9,
+    def: 1,
+    spd: 6,
+    baseHit: 94,
+    magic: true,
+    healPower: 0,
+    shieldWall: 0,
+    chargeBonus: 0,
+    hillBonus: false,
+    splashRatio: 0.5,
+    abilityName: 'Cinder Splash',
+    abilityDesc: 'Magic ignores DEF. Enemies adjacent to target take 50% splash damage.',
+  },
+  cleric: {
+    id: 'cleric',
+    name: 'Cleric',
+    maxHp: 22,
+    move: 4,
+    minRange: 1,
+    maxRange: 1,
+    healMinRange: 1,
+    healMaxRange: 2,
+    atk: 6,
+    def: 2,
+    spd: 5,
+    baseHit: 90,
+    magic: true,
+    healPower: 11,
+    shieldWall: 0,
+    chargeBonus: 0,
+    hillBonus: false,
+    splashRatio: 0,
+    abilityName: 'Mending Light',
+    abilityDesc: 'Heals an ally within range 1–2 for 11 HP (100% hit). Weak melee staff.',
+  },
+  warlord: {
+    id: 'warlord',
+    name: 'Warlord',
+    maxHp: 44,
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    atk: 14,
+    def: 6,
+    spd: 5,
+    baseHit: 93,
+    magic: false,
+    healPower: 0,
+    shieldWall: 2,
+    chargeBonus: 0,
+    hillBonus: false,
+    splashRatio: 0,
+    isBoss: true,
+    abilityName: 'Ashen Bulwark',
+    abilityDesc: 'Boss. Adjacent allies take -2 damage. Defeat him to rout the host.',
+  },
+};
+
+export const INITIAL_ROSTER = [
+  // Player — Ember Vanguard (6 units, western side)
+  { id: 'p_alden', name: 'Ser Alden', short: 'Alden', team: TEAMS.PLAYER, classId: 'knight', x: 3, y: 4, hpBonus: 6 },
+  { id: 'p_greta', name: 'Dame Greta', short: 'Greta', team: TEAMS.PLAYER, classId: 'knight', x: 3, y: 5, hpBonus: 6 },
+  { id: 'p_lyra', name: 'Lyra', short: 'Lyra', team: TEAMS.PLAYER, classId: 'lancer', x: 2, y: 3, hpBonus: 6 },
+  { id: 'p_rowan', name: 'Rowan', short: 'Rowan', team: TEAMS.PLAYER, classId: 'archer', x: 2, y: 5, hpBonus: 6 },
+  { id: 'p_cinder', name: 'Cinder', short: 'Cinder', team: TEAMS.PLAYER, classId: 'pyromancer', x: 1, y: 4, hpBonus: 6 },
+  { id: 'p_mira', name: 'Mira', short: 'Mira', team: TEAMS.PLAYER, classId: 'cleric', x: 1, y: 6, hpBonus: 6 },
+
+  // Enemy — Ashen Host (7 units, eastern side)
+  { id: 'e_warlord', name: 'Ash Warlord', short: 'Warlord', team: TEAMS.ENEMY, classId: 'warlord', x: 10, y: 4, hpBonus: -6 },
+  { id: 'e_guard', name: 'Cinder Guard', short: 'Guard', team: TEAMS.ENEMY, classId: 'knight', x: 8, y: 4 },
+  { id: 'e_rider', name: 'Dread Rider', short: 'Rider', team: TEAMS.ENEMY, classId: 'lancer', x: 8, y: 2 },
+  { id: 'e_striker', name: 'Soot Striker', short: 'Striker', team: TEAMS.ENEMY, classId: 'lancer', x: 8, y: 6 },
+  { id: 'e_bow', name: 'Ashbow', short: 'Ashbow', team: TEAMS.ENEMY, classId: 'archer', x: 9, y: 3 },
+  { id: 'e_pyro', name: 'Ember Acolyte', short: 'Acolyte', team: TEAMS.ENEMY, classId: 'pyromancer', x: 9, y: 5 },
+  { id: 'e_priest', name: 'Hollow Priest', short: 'Priest', team: TEAMS.ENEMY, classId: 'cleric', x: 10, y: 5 },
+];

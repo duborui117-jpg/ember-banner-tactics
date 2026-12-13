@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Banner — Turn-Based Tactics</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="title-block">
+      <h1 id="game-title">⚑ Ember Banner</h1>
+      <p id="objective">Rout the Ashen Host — defeat the Ash Warlord</p>
+    </div>
+    <div id="top-stats">
+      <span id="round-label">Round 1</span>
+      <span id="phase-label">Your move</span>
+      <button id="btn-help" type="button">? Help (H)</button>
+      <button id="btn-mute" type="button">Sound: on (M)</button>
+      <button id="btn-restart" type="button">Restart</button>
+    </div>
+  </header>
+  <div id="turnbar-wrap">
+    <span id="turnbar-label">Turn order</span>
+    <div id="turnbar"></div>
+  </div>
+  <main id="stage">
+    <section id="board-wrap">
+      <canvas id="board" width="768" height="640"></canvas>
+      <div id="banner" class="hidden"></div>
+    </section>
+    <aside id="side">
+      <section id="unit-card" class="panel"></section>
+      <section id="preview-card" class="panel"></section>
+      <section id="action-row">
+        <button id="btn-wait" type="button">Wait (E)</button>
+        <button id="btn-undo" type="button">Undo move (Esc)</button>
+      </section>
+      <section id="log-panel" class="panel">
+        <h2>Battle log</h2>
+        <ul id="log"></ul>
+      </section>
+      <section id="legend" class="panel">
+        <h2>Terrain</h2>
+        <p><span class="sw forest"></span>Forest +2 DEF, +15% evade · <span class="sw hill"></span>Hill: archer +2 ATK/+1 range</p>
+        <p><span class="sw fort"></span>Fort +3 DEF, heals 5 · <span class="sw river"></span>River impassable · bridge is the only crossing</p>
+      </section>
+    </aside>
+  </main>
+  <div id="overlay" class="hidden"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
